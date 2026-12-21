@@ -1,0 +1,5 @@
+{
+  "name": "glassy",
+  "description": "Glass-style desktop widgets for Linux adapted for the web: top clock, left panel (animated cat, network speed, weather, uptime), and right panel (CPU, RAM, disk, and battery/AC rings).",
+  "requestFramePermissions": []
+}

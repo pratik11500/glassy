@@ -16,13 +16,14 @@ start() {
     echo "glassy: no graphical display found (DISPLAY is empty)." >&2
     exit 1
   fi
-  start_one "$APP/left_widget.py"  python3 "$APP/left_widget.py"
+  start_one "$APP/music_widget.py" python3 "$APP/music_widget.py"
   start_one "$APP/right_widget.py" python3 "$APP/right_widget.py"
   start_one "conky .*glassy/conkyrc" python3 "$APP/start_clock.py"
 }
 
 stop() {
   pkill -f "$APP/left_widget.py"  2>/dev/null
+  pkill -f "$APP/music_widget.py" 2>/dev/null
   pkill -f "$APP/right_widget.py" 2>/dev/null
   pkill -f "conky .*glassy/conkyrc" 2>/dev/null
   return 0
@@ -34,7 +35,7 @@ case "${1:-}" in
   restart) stop; sleep 1; start ;;
   boot)    sleep "${2:-5}"; start ;;   # used by autostart: wait for the desktop to load
   status)
-    for n in left_widget.py right_widget.py; do
+    for n in music_widget.py right_widget.py; do
       if is_running "$APP/$n"; then echo "$n: running"; else echo "$n: stopped"; fi
     done
     if is_running "conky .*glassy/conkyrc"; then echo "clock: running"; else echo "clock: stopped"; fi ;;

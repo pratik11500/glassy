@@ -10,7 +10,7 @@ from gi.repository import Gdk
 
 BASE_W = 1366
 BASE_H = 768
-TAB_OPACITY = 0.7  # panel darkness: 0 = fully clear, 1 = solid black
+TAB_OPACITY = 0.86  # pure black (#000) with subtle background transparency
 CONFIG_PATH = os.path.expanduser("~/.config/glassy/config.ini")
 
 DEFAULTS = {"city": "Delhi", "label": "Delhi, IN", "scale": "auto"}
@@ -76,20 +76,18 @@ def place(title, x, y, w, h):
         pass
 
 
-def draw_edge_tab(cr, w, h, rise, radius, side):
-    """Glass tab stuck to a screen edge ('left' or 'right'): flat against the
-    edge, slanted top and bottom, rounded inner corners."""
+def draw_side_box(cr, w, h, radius, side):
+    """Box-type glass panel stuck to a screen edge ('left' or 'right') with
+    curved inner corners and pure #000 translucent background."""
 
     def outline():
         # drawn for the left side; the right side is its mirror image
-        length = math.hypot(w, rise)
-        ux, uy = w / length, rise / length      # direction of the top slant
         cr.new_path()
         cr.move_to(0, 0.5)
-        cr.line_to(w - radius * ux, rise - radius * uy)
-        cr.curve_to(w, rise, w, rise, w, rise + radius)
-        cr.line_to(w, h - rise - radius)
-        cr.curve_to(w, h - rise, w, h - rise, w - radius * ux, h - rise + radius * uy)
+        cr.line_to(w - radius, 0.5)
+        cr.arc(w - radius, radius + 0.5, radius, -math.pi / 2, 0)
+        cr.line_to(w - 0.5, h - radius - 0.5)
+        cr.arc(w - radius, h - radius - 0.5, radius, 0, math.pi / 2)
         cr.line_to(0, h - 0.5)
 
     cr.save()
@@ -100,8 +98,26 @@ def draw_edge_tab(cr, w, h, rise, radius, side):
     cr.close_path()
     cr.set_source_rgba(0, 0, 0, TAB_OPACITY)
     cr.fill()
-    outline()          # left open, so no border line runs along the screen edge
-    cr.set_source_rgba(1, 1, 1, 0.14)
+    outline()          # left open on the screen edge
+    cr.set_source_rgba(1, 1, 1, 0.12)
+    cr.set_line_width(1)
+    cr.stroke()
+    cr.restore()
+
+
+def draw_rounded_box(cr, w, h, radius):
+    """Floating box-type glass panel with curved corners and pure #000 translucent background."""
+    r = max(2, min(radius, min(w, h) / 2))
+    cr.save()
+    cr.new_sub_path()
+    cr.arc(w - r - 0.5, r + 0.5, r, -math.pi / 2, 0)
+    cr.arc(w - r - 0.5, h - r - 0.5, r, 0, math.pi / 2)
+    cr.arc(r + 0.5, h - r - 0.5, r, math.pi / 2, math.pi)
+    cr.arc(r + 0.5, r + 0.5, r, math.pi, 3 * math.pi / 2)
+    cr.close_path()
+    cr.set_source_rgba(0, 0, 0, TAB_OPACITY)
+    cr.fill_preserve()
+    cr.set_source_rgba(1, 1, 1, 0.12)
     cr.set_line_width(1)
     cr.stroke()
     cr.restore()

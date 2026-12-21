@@ -75,26 +75,22 @@ install_deps() {
     say "Detected apt (Debian / Ubuntu / Mint family)"
     sudo apt-get update
     sudo apt-get install -y python3 python3-gi python3-gi-cairo python3-psutil \
-      gir1.2-gtk-3.0 gir1.2-rsvg-2.0 wmctrl conky-all curl
-    sudo apt-get install -y fonts-noto-color-emoji || warn "Emoji font not installed (weather icon may look plain)."
+      gir1.2-gtk-3.0 wmctrl conky-all playerctl curl
   elif command -v dnf >/dev/null 2>&1; then
     say "Detected dnf (Fedora family)"
     sudo dnf install -y python3 python3-gobject python3-cairo python3-psutil \
-      gtk3 librsvg2 wmctrl conky curl
-    sudo dnf install -y google-noto-color-emoji-fonts || warn "Emoji font not installed (weather icon may look plain)."
+      gtk3 wmctrl conky playerctl curl
   elif command -v pacman >/dev/null 2>&1; then
     say "Detected pacman (Arch family)"
     sudo pacman -S --needed --noconfirm python python-gobject python-cairo python-psutil \
-      gtk3 librsvg wmctrl conky curl
-    sudo pacman -S --needed --noconfirm noto-fonts-emoji || warn "Emoji font not installed (weather icon may look plain)."
+      gtk3 wmctrl conky playerctl curl
   elif command -v zypper >/dev/null 2>&1; then
     say "Detected zypper (openSUSE family)"
     sudo zypper install -y python3 python3-gobject python3-gobject-cairo python3-cairo python3-psutil \
-      typelib-1_0-Gtk-3_0 typelib-1_0-Rsvg-2_0 wmctrl conky curl
-    sudo zypper install -y noto-coloremoji-fonts || warn "Emoji font not installed (weather icon may look plain)."
+      typelib-1_0-Gtk-3_0 wmctrl conky playerctl curl
   else
     die "Could not find apt, dnf, pacman or zypper. Install these yourself, then run this script again:
-     python3, PyGObject (gi), pycairo, psutil, GTK 3, librsvg (Rsvg typelib), wmctrl, conky, curl"
+     python3, PyGObject (gi), pycairo, psutil, GTK 3, wmctrl, conky, playerctl, curl"
   fi
 }
 

@@ -5,7 +5,7 @@ import psutil
 import cairo
 import math
 
-from common import draw_edge_tab, get_scale, get_workarea, place
+from common import draw_side_box, get_scale, get_workarea, place
 
 S = get_scale()
 TITLE = "GlassyRight"
@@ -69,9 +69,8 @@ class GlassWidget(Gtk.Window):
             self.set_visual(visual)
         self.set_app_paintable(True)
         self.connect("draw", self.on_draw)
-        self.win_w = px(90)
-        self.rise = px(90 * 0.55)  # height of the slanted ends
-        self.win_h = px(380) + 2 * self.rise
+        self.win_w = px(68)
+        self.win_h = px(282)
         self.set_default_size(self.win_w, self.win_h)
         wa_x, wa_y, wa_w, wa_h = get_workarea()
         self.pos_x = wa_x + wa_w - self.win_w
@@ -93,24 +92,24 @@ class GlassWidget(Gtk.Window):
         cr.set_operator(cairo.OPERATOR_OVER)
 
     def draw_glass_bg(self, widget, cr):
-        draw_edge_tab(cr, widget.get_allocated_width(), widget.get_allocated_height(),
-                      self.rise, 16 * S, "right")
+        draw_side_box(cr, widget.get_allocated_width(), widget.get_allocated_height(),
+                      12 * S, "right")
 
     def build_ui(self):
         overlay = Gtk.Overlay()
         bg = Gtk.DrawingArea()
         bg.connect("draw", self.draw_glass_bg)
         overlay.add(bg)
-        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=px(8))
-        main.set_margin_top(self.rise)
-        main.set_margin_bottom(self.rise)
-        main.set_margin_start(px(8))
-        main.set_margin_end(px(8))
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=px(4))
+        main.set_margin_top(px(10))
+        main.set_margin_bottom(px(10))
+        main.set_margin_start(px(6))
+        main.set_margin_end(px(6))
         main.set_halign(Gtk.Align.CENTER)
         overlay.add_overlay(main)
         self.add(overlay)
         self.ring_area = Gtk.DrawingArea()
-        self.ring_area.set_size_request(px(74), px(360))
+        self.ring_area.set_size_request(px(56), px(262))
         self.ring_area.connect("draw", self.draw_rings)
         main.pack_start(self.ring_area, False, False, 0)
 
@@ -125,26 +124,26 @@ class GlassWidget(Gtk.Window):
         cx = w // 2
         if batt is None:
             # Desktop PC: no battery, so show a "plugged in" ring
-            last = (cx, px(315), 100, GREEN, "AC", True)
+            last = (cx, px(228), 100, GREEN, "AC", True)
         else:
             pct, plugged = batt
             label = "CHG" if (plugged and pct < 100) else "BAT"
-            last = (cx, px(315), pct, GREEN if plugged else RED, label, False)
+            last = (cx, px(228), pct, GREEN if plugged else RED, label, False)
         items = [
-            (cx, px(45),  cpu,  (0.0, 0.8, 1.0),  "CPU", False),
-            (cx, px(135), ram,  VIOLET,  "RAM", False),
-            (cx, px(225), disk, (1.0, 0.6, 0.0),  "DISK", False),
+            (cx, px(30),  cpu,  (0.0, 0.8, 1.0),  "CPU", False),
+            (cx, px(96),  ram,  VIOLET,           "RAM", False),
+            (cx, px(162), disk, (1.0, 0.6, 0.0),  "DISK", False),
             last,
         ]
         for x, y, val, color, label, is_plug in items:
-            r = 28 * S
+            r = 20 * S
             cr.set_source_rgba(1, 1, 1, 0.14)
-            cr.set_line_width(7 * S)
+            cr.set_line_width(5 * S)
             cr.new_path()
             cr.arc(x, y, r, 0, 2*math.pi)
             cr.stroke()
             cr.set_source_rgba(*color, 1.0)
-            cr.set_line_width(7 * S)
+            cr.set_line_width(5 * S)
             if val > 0:
                 cr.new_path()
                 if val >= 100:
@@ -153,20 +152,20 @@ class GlassWidget(Gtk.Window):
                     cr.arc(x, y, r, -math.pi/2, -math.pi/2 + (2*math.pi*val/100))
                 cr.stroke()
             if is_plug:
-                draw_plug(cr, x, y, 1.15 * S)
+                draw_plug(cr, x, y, 0.85 * S)
             else:
                 cr.set_source_rgba(1, 1, 1, 1)
                 cr.select_font_face("Ubuntu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-                cr.set_font_size(9 * S)
+                cr.set_font_size(7.5 * S)
                 text = f"{val}%"
                 ext = cr.text_extents(text)
                 cr.move_to(x - ext[2]/2 - ext[0], y - ext[3]/2 - ext[1])
                 cr.show_text(text)
             cr.set_source_rgba(0.85, 0.85, 0.85, 1)
             cr.select_font_face("Ubuntu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-            cr.set_font_size(8 * S)
+            cr.set_font_size(6.5 * S)
             ext = cr.text_extents(label)
-            cr.move_to(x - ext[2]/2 - ext[0], y + r + 13 * S)
+            cr.move_to(x - ext[2]/2 - ext[0], y + r + 10 * S)
             cr.show_text(label)
 
     def update(self):

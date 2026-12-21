@@ -11,7 +11,7 @@ CACHE = os.path.expanduser("~/.cache/glassy")
 CONF = os.path.join(CACHE, "conkyrc")
 
 TEMPLATE = """conky.config = {
-    alignment = "top_middle",
+    alignment = "bottom_left",
     background = true,
     own_window = true,
     own_window_type = "desktop",
@@ -24,24 +24,26 @@ TEMPLATE = """conky.config = {
     update_interval = 1.0,
     double_buffer = true,
     minimum_width = %(width)d,
-    gap_y = %(gap)d,
+    gap_x = %(gap_x)d,
+    gap_y = %(gap_y)d,
 };
 
 conky.text = [[
-${alignc}${font Anurati:size=%(day)d}${time %%^A}${font}
-${alignc}${font Ubuntu Sans:size=%(date)d}${time %%d %%B, %%Y.}${font}
-${alignc}${font Ubuntu Sans:size=%(clock)d}- ${time %%I:%%M %%p} -${font}
+${font Anurati:size=%(day)d}${time %%^A}${font}
+${font Ubuntu Sans:size=%(date)d}${time %%d %%B, %%Y.}${font}
+${font Ubuntu Sans:size=%(clock)d}${time %%I:%%M %%p}${font}
 ]];
 """
 
 os.makedirs(CACHE, exist_ok=True)
 with open(CONF, "w") as f:
     f.write(TEMPLATE % {
-        "width": round(500 * S),
-        "gap": round(10 * S),
-        "day": round(50 * S),
-        "date": round(13 * S),
-        "clock": round(16 * S),
+        "width": round(280 * S),
+        "gap_x": round(26 * S),
+        "gap_y": round(22 * S),
+        "day": round(28 * S),
+        "date": round(10 * S),
+        "clock": round(12 * S),
     })
 
 os.execvp("conky", ["conky", "-c", CONF])
