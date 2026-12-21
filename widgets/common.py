@@ -1,5 +1,6 @@
 """Shared helpers for the glassy widgets: config, screen scale, positioning."""
 import configparser
+import math
 import os
 import subprocess
 
@@ -9,7 +10,7 @@ from gi.repository import Gdk
 
 BASE_W = 1366
 BASE_H = 768
-MARGIN = 15  # gap from the screen edge, at scale 1.0
+TAB_OPACITY = 0.7  # panel darkness: 0 = fully clear, 1 = solid black
 CONFIG_PATH = os.path.expanduser("~/.config/glassy/config.ini")
 
 DEFAULTS = {"city": "Delhi", "label": "Delhi, IN", "scale": "auto"}
@@ -73,3 +74,34 @@ def place(title, x, y, w, h):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except FileNotFoundError:
         pass
+
+
+def draw_edge_tab(cr, w, h, rise, radius, side):
+    """Glass tab stuck to a screen edge ('left' or 'right'): flat against the
+    edge, slanted top and bottom, rounded inner corners."""
+
+    def outline():
+        # drawn for the left side; the right side is its mirror image
+        length = math.hypot(w, rise)
+        ux, uy = w / length, rise / length      # direction of the top slant
+        cr.new_path()
+        cr.move_to(0, 0.5)
+        cr.line_to(w - radius * ux, rise - radius * uy)
+        cr.curve_to(w, rise, w, rise, w, rise + radius)
+        cr.line_to(w, h - rise - radius)
+        cr.curve_to(w, h - rise, w, h - rise, w - radius * ux, h - rise + radius * uy)
+        cr.line_to(0, h - 0.5)
+
+    cr.save()
+    if side == "right":
+        cr.translate(w, 0)
+        cr.scale(-1, 1)
+    outline()
+    cr.close_path()
+    cr.set_source_rgba(0, 0, 0, TAB_OPACITY)
+    cr.fill()
+    outline()          # left open, so no border line runs along the screen edge
+    cr.set_source_rgba(1, 1, 1, 0.14)
+    cr.set_line_width(1)
+    cr.stroke()
+    cr.restore()
