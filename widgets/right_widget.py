@@ -5,7 +5,7 @@ import psutil
 import cairo
 import math
 
-from common import MARGIN, get_scale, get_workarea, place
+from common import draw_edge_tab, get_scale, get_workarea, place
 
 S = get_scale()
 TITLE = "GlassyRight"
@@ -70,10 +70,11 @@ class GlassWidget(Gtk.Window):
         self.set_app_paintable(True)
         self.connect("draw", self.on_draw)
         self.win_w = px(90)
-        self.win_h = px(380)
+        self.rise = px(90 * 0.55)  # height of the slanted ends
+        self.win_h = px(380) + 2 * self.rise
         self.set_default_size(self.win_w, self.win_h)
         wa_x, wa_y, wa_w, wa_h = get_workarea()
-        self.pos_x = wa_x + wa_w - self.win_w - px(MARGIN)
+        self.pos_x = wa_x + wa_w - self.win_w
         self.pos_y = wa_y + (wa_h - self.win_h) // 2
         self.move(self.pos_x, self.pos_y)
         self.build_ui()
@@ -92,34 +93,8 @@ class GlassWidget(Gtk.Window):
         cr.set_operator(cairo.OPERATOR_OVER)
 
     def draw_glass_bg(self, widget, cr):
-        w = widget.get_allocated_width()
-        h = widget.get_allocated_height()
-        r = 14 * S
-        cr.set_source_rgba(0.08, 0.08, 0.12, 0.78)
-        cr.move_to(r, 0)
-        cr.line_to(w-r, 0)
-        cr.arc(w-r, r, r, -math.pi/2, 0)
-        cr.line_to(w, h-r)
-        cr.arc(w-r, h-r, r, 0, math.pi/2)
-        cr.line_to(r, h)
-        cr.arc(r, h-r, r, math.pi/2, math.pi)
-        cr.line_to(0, r)
-        cr.arc(r, r, r, math.pi, 3*math.pi/2)
-        cr.close_path()
-        cr.fill()
-        cr.set_source_rgba(1, 1, 1, 0.08)
-        cr.set_line_width(1)
-        cr.move_to(r, 0)
-        cr.line_to(w-r, 0)
-        cr.arc(w-r, r, r, -math.pi/2, 0)
-        cr.line_to(w, h-r)
-        cr.arc(w-r, h-r, r, 0, math.pi/2)
-        cr.line_to(r, h)
-        cr.arc(r, h-r, r, math.pi/2, math.pi)
-        cr.line_to(0, r)
-        cr.arc(r, r, r, math.pi, 3*math.pi/2)
-        cr.close_path()
-        cr.stroke()
+        draw_edge_tab(cr, widget.get_allocated_width(), widget.get_allocated_height(),
+                      self.rise, 16 * S, "right")
 
     def build_ui(self):
         overlay = Gtk.Overlay()
@@ -127,8 +102,8 @@ class GlassWidget(Gtk.Window):
         bg.connect("draw", self.draw_glass_bg)
         overlay.add(bg)
         main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=px(8))
-        main.set_margin_top(px(12))
-        main.set_margin_bottom(px(12))
+        main.set_margin_top(self.rise)
+        main.set_margin_bottom(self.rise)
         main.set_margin_start(px(8))
         main.set_margin_end(px(8))
         main.set_halign(Gtk.Align.CENTER)
@@ -163,7 +138,7 @@ class GlassWidget(Gtk.Window):
         ]
         for x, y, val, color, label, is_plug in items:
             r = 28 * S
-            cr.set_source_rgba(0.2, 0.2, 0.2, 0.8)
+            cr.set_source_rgba(1, 1, 1, 0.14)
             cr.set_line_width(7 * S)
             cr.new_path()
             cr.arc(x, y, r, 0, 2*math.pi)
@@ -187,7 +162,7 @@ class GlassWidget(Gtk.Window):
                 ext = cr.text_extents(text)
                 cr.move_to(x - ext[2]/2 - ext[0], y - ext[3]/2 - ext[1])
                 cr.show_text(text)
-            cr.set_source_rgba(0.6, 0.6, 0.6, 1)
+            cr.set_source_rgba(0.85, 0.85, 0.85, 1)
             cr.select_font_face("Ubuntu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
             cr.set_font_size(8 * S)
             ext = cr.text_extents(label)
