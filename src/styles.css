@@ -43,6 +43,7 @@ body,
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
+  transition: filter 0.25s ease;
 }
 
 .desktop-scrim {
@@ -57,11 +58,162 @@ body,
   pointer-events: none;
 }
 
+.night-light-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(255, 148, 56, 0.16);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Quickshell-style Top Status Bar */
+.qs-topbar {
+  position: fixed;
+  top: 10px;
+  left: 14px;
+  right: 14px;
+  height: 36px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+
+.qs-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qs-bar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.qs-bar-sep {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.qs-bar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.qs-bar-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: "Ubuntu Sans", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.qs-bar-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.qs-bar-btn.is-active {
+  background: rgba(0, 204, 255, 0.18);
+  border-color: rgba(0, 204, 255, 0.4);
+  color: #00ccff;
+}
+
+.qs-workspaces {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.qs-ws-btn {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.56);
+  font-family: "Ubuntu Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.qs-ws-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.qs-ws-btn.is-active {
+  background: #00ccff;
+  color: #000000;
+}
+
+.qs-active-win {
+  margin-left: 4px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.qs-status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+
+.qs-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 /* Bottom-left stack: Music widget above Time/Day/Date widget */
 .bottom-left-stack {
   position: fixed;
-  left: 26px;
-  bottom: 22px;
+  left: 24px;
+  bottom: 20px;
   z-index: 15;
   display: flex;
   flex-direction: column;
@@ -72,11 +224,11 @@ body,
 
 /* Music Widget: pure #000 with slight transparency and subtle curved radius */
 .music-widget {
-  width: 244px;
+  width: 246px;
   padding: 11px 13px 10px;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   backdrop-filter: blur(12px);
   color: #ffffff;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -218,11 +370,6 @@ body,
   color: #ffffff;
 }
 
-.music-btn:focus-visible {
-  outline: 1.5px solid #00ccff;
-  outline-offset: 1px;
-}
-
 .music-btn-play {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.08);
@@ -267,7 +414,7 @@ body,
   flex-shrink: 0;
 }
 
-/* Bottom-left Day / Date / Time widget (reduced size) */
+/* Bottom-left Day / Date / Time widget */
 .clock-widget {
   text-align: left;
   color: #ffffff;
@@ -279,7 +426,7 @@ body,
 .clock-day {
   font-family: "Anurati", sans-serif;
   text-transform: uppercase;
-  font-size: 30px;
+  font-size: 29px;
   line-height: 1.05;
   letter-spacing: 0.08em;
   color: #ffffff;
@@ -297,7 +444,7 @@ body,
 .clock-time {
   margin-top: 2px;
   font-family: "Ubuntu Sans", sans-serif;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.04em;
@@ -316,9 +463,9 @@ body,
   width: 68px;
   padding: 12px 6px;
   background: rgba(0, 0, 0, 0.86);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  border-left: 1px solid rgba(255, 255, 255, 0.11);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
   border-right: none;
   border-radius: 12px 0 0 12px;
   backdrop-filter: blur(12px);
@@ -372,153 +519,317 @@ body,
   line-height: 1;
 }
 
-/* Subtle bottom-right config trigger */
-.config-trigger {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 30;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.86);
-  color: rgba(255, 255, 255, 0.72);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  backdrop-filter: blur(8px);
-}
-
-.config-trigger:hover {
-  background: #000000;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.settings-backdrop {
+/* Overlays & Popovers */
+.overlay-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 35;
   background: rgba(0, 0, 0, 0.25);
 }
 
-.settings-popover {
+.qs-popover {
   position: fixed;
-  right: 16px;
-  bottom: 58px;
-  z-index: 50;
-  width: 264px;
+  top: 54px;
+  right: 14px;
+  z-index: 45;
+  width: 312px;
   padding: 16px;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
   color: #ffffff;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
-  font-family: "Ubuntu Sans", sans-serif;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
 }
 
-.settings-header {
+.qs-popover-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
 }
 
-.settings-title {
+.qs-popover-title {
   font-size: 12px;
   font-weight: 700;
-  color: #00ccff;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: #00ccff;
 }
 
-.settings-close {
+.qs-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
   border: none;
   background: transparent;
   color: rgba(255, 255, 255, 0.65);
-  cursor: pointer;
-  padding: 2px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
-.settings-close:hover {
+.qs-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
-.settings-field {
+.qs-toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.qs-tile {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.86);
+  font-family: "Ubuntu Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.qs-tile:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.qs-tile.is-on {
+  background: rgba(0, 204, 255, 0.16);
+  border-color: rgba(0, 204, 255, 0.45);
+  color: #00ccff;
+}
+
+.qs-slider-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 11px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
-.settings-field label {
+.qs-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qs-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.72);
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.settings-field input {
+.qs-range {
   width: 100%;
-  padding: 7px 10px;
+  accent-color: #00ccff;
+  cursor: pointer;
+}
+
+.qs-power-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.qs-power-btn {
+  padding: 7px 6px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: "Ubuntu Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.qs-power-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* App Launcher Overlay */
+.qs-launcher {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+  width: min(420px, calc(100vw - 32px));
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+}
+
+.qs-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 10px;
+}
+
+.qs-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
   color: #ffffff;
   font-family: "Ubuntu Sans", sans-serif;
   font-size: 13px;
   outline: none;
 }
 
-.settings-field input:focus {
-  border-color: #00ccff;
-  background: rgba(255, 255, 255, 0.1);
+.qs-app-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 290px;
+  overflow-y: auto;
 }
 
-.settings-hint {
-  font-size: 10px;
+.qs-app-item {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-family: "Ubuntu Sans", sans-serif;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.qs-app-item:hover,
+.qs-app-item.is-selected {
+  background: rgba(0, 204, 255, 0.16);
+  color: #ffffff;
+}
+
+.qs-app-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.qs-app-cat {
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.48);
 }
 
-.settings-actions {
+/* Notification Drawer */
+.qs-notif-list {
   display: flex;
+  flex-direction: column;
   gap: 8px;
-  margin-top: 14px;
+  max-height: 280px;
+  overflow-y: auto;
 }
 
-.settings-btn {
-  flex: 1;
-  padding: 7px 12px;
-  border-radius: 8px;
-  font-family: "Ubuntu Sans", sans-serif;
+.qs-notif-card {
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.qs-notif-title {
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-
-.settings-btn-primary {
-  background: #00ccff;
-  color: #061318;
-}
-
-.settings-btn-primary:hover {
-  opacity: 0.9;
-}
-
-.settings-btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.16);
 }
 
-.settings-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.16);
+.qs-notif-body {
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* Lock Screen Overlay */
+.qs-lockscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  gap: 14px;
+}
+
+.qs-lock-day {
+  font-family: "Anurati", sans-serif;
+  font-size: 46px;
+  letter-spacing: 0.1em;
+}
+
+.qs-lock-time {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.qs-unlock-btn {
+  margin-top: 12px;
+  padding: 9px 20px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 204, 255, 0.45);
+  background: rgba(0, 204, 255, 0.18);
+  color: #00ccff;
+  font-family: "Ubuntu Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qs-unlock-btn:hover {
+  background: rgba(0, 204, 255, 0.28);
+}
+
+/* Toast feedback when launching an app */
+.qs-toast {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
 }

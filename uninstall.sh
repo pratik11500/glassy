@@ -15,6 +15,7 @@ say() { printf "\033[1;36m==>\033[0m %s\n" "$*"; }
 
 say "Stopping widgets..."
 [ -x "$BIN" ] && "$BIN" stop
+pkill -f "$APP/glassy_shell.py" 2>/dev/null
 pkill -f "$APP/left_widget.py" 2>/dev/null
 pkill -f "$APP/music_widget.py" 2>/dev/null
 pkill -f "$APP/right_widget.py" 2>/dev/null

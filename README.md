@@ -1,8 +1,6 @@
 # glassy
 
-Glass-style desktop widgets for Linux: a big clock at the top, a left panel (cat, network speed, weather, uptime) and a right panel (CPU, RAM, disk and battery rings).
-
-![glassy preview](assets/preview.png)
+Lightweight Quickshell-style desktop shell for Linux Mint (X11): a single low-RAM (~30 MB) Python GTK3 process providing a top status bar (app launcher, workspaces, active window, volume/Wi-Fi/control center), a bottom-left music widget with animated bars above a compact clock, and a compact right-docked telemetry box (CPU, RAM, disk, battery/AC rings).
 
 ## Install (one command)
 
@@ -12,7 +10,7 @@ Open a terminal and paste:
 bash <(curl -fsSL https://raw.githubusercontent.com/pratik11500/glassy/main/install.sh)
 ```
 
-That's it. The widgets appear right away, and they start by themselves every time you log in.
+That's it. The shell appears right away and starts automatically every time you log in.
 
 The installer asks before using `sudo` (only if some packages are missing). To skip the question, add `-y` at the end of the command.
 
@@ -26,53 +24,23 @@ cd glassy
 
 ## What the installer does
 
-1. Installs what the widgets need (Python GTK, psutil, wmctrl, Conky), only if missing
-2. Copies the widgets to `~/.local/share/glassy`
-3. Installs the two fonts the clock and panels use (Anurati and Ubuntu Sans)
-4. Creates a small config file at `~/.config/glassy/config.ini`
-5. Adds an autostart entry, so everything loads after every restart or login
-6. Starts the widgets
-
-Nothing outside your home folder is changed, except the packages from step 1.
-
-## Works on which Linux?
-
-The installer finds your package manager by itself:
-
-| Family | Examples | Status |
-|---|---|---|
-| Debian / Ubuntu (`apt`) | Linux Mint, Ubuntu, Pop!_OS, Zorin, Debian | Made on Linux Mint 22.3 |
-| Fedora (`dnf`) | Fedora, Nobara | Should work, not tested |
-| Arch (`pacman`) | Arch, Manjaro, EndeavourOS | Should work, not tested |
-| openSUSE (`zypper`) | Tumbleweed, Leap | Should work, not tested |
-
-Desktops that load the autostart folder work fine: Cinnamon, GNOME, KDE, XFCE, MATE, LXQt.
-
-## Limits (please read)
-
-- **You need X11, not Wayland.** The widgets use `wmctrl` and a Conky desktop window, and these only work on X11. Check yours with:
-  ```bash
-  echo $XDG_SESSION_TYPE
-  ```
-  If it says `x11`, you are good. If it says `wayland`, log out, click your name on the login screen, find the small gear or session menu, and choose **Xorg** or **X11**. Then log in and run the installer again.
-- **Tiling window managers** (i3, bspwm, sway, Hyprland) ignore the autostart folder. Add this line to your WM config instead: `~/.local/bin/glassy boot`. Wayland-only ones like sway and Hyprland are not supported.
-- **Weather needs internet.** With no connection it shows `N/A`. The weather comes from wttr.in and refreshes every 5 minutes.
-- **Battery ring:** on a laptop it shows the battery %, and `CHG` while charging. On a desktop PC (no battery) it shows a plug icon and `AC`, meaning "plugged in".
-- **Several monitors:** the widgets go on your main (primary) monitor only.
-- **Screen size:** the widgets grow or shrink to fit your screen automatically (checked at 1366x768, 1920x1080 and 2560x1440). On a very unusual screen, set the size yourself (see Settings).
-- **Not supported:** immutable distros (Fedora Silverblue, SteamOS), Alpine, and systems without a normal package manager.
-- **sudo** is needed once, only to install missing packages.
+1. Installs minimal runtime packages (`python3-gi`, `python3-gi-cairo`, `python3-psutil`, `gir1.2-gtk-3.0`, `wmctrl`, `x11-utils`, `playerctl`), only if missing
+2. Copies the unified shell to `~/.local/share/glassy`
+3. Installs Anurati and Ubuntu Sans fonts
+4. Creates `~/.config/glassy/config.ini`
+5. Adds an autostart entry so everything loads after every login
+6. Starts `glassy`
 
 ## Commands
 
 ```bash
-glassy status     # which widgets are running
-glassy stop       # stop all widgets
-glassy start      # start them
-glassy restart    # restart (use this after changing settings)
+glassy start      # start the desktop shell
+glassy stop       # stop the desktop shell
+glassy restart    # restart after changing settings
+glassy status     # check running PID and RAM usage
+glassy launcher   # toggle instant app launcher (bind to Super/Alt+Space)
+glassy control    # toggle quick settings control center
 ```
-
-If the command is not found right after install, log out and in once, or use `~/.local/bin/glassy`.
 
 ## Settings
 

@@ -1,4 +1,4 @@
-"""Shared helpers for the glassy widgets: config, screen scale, positioning."""
+"""Shared helpers for glassy: config, scale, workarea, window placement, and #000 glass drawing."""
 import configparser
 import math
 import os
@@ -10,10 +10,14 @@ from gi.repository import Gdk
 
 BASE_W = 1366
 BASE_H = 768
-TAB_OPACITY = 0.86  # pure black (#000) with subtle background transparency
+TAB_OPACITY = 0.86  # pure black (#000) with slight background transparency
 CONFIG_PATH = os.path.expanduser("~/.config/glassy/config.ini")
 
-DEFAULTS = {"city": "Delhi", "label": "Delhi, IN", "scale": "auto"}
+DEFAULTS = {
+    "scale": "auto",
+    "opacity": "0.86",
+    "workspaces": "5",
+}
 
 
 def load_config():
@@ -29,6 +33,14 @@ def load_config():
     except Exception:
         pass
     return cfg
+
+
+def get_opacity():
+    cfg = load_config()
+    try:
+        return max(0.3, min(0.98, float(cfg["opacity"])))
+    except ValueError:
+        return TAB_OPACITY
 
 
 def get_monitor():
@@ -53,7 +65,7 @@ def get_scale():
 
 
 def get_workarea():
-    """Usable screen area (x, y, w, h), excluding panels/taskbars."""
+    """Usable screen area (x, y, w, h), excluding OS panels/taskbars."""
     try:
         wa = get_monitor().get_workarea()
         return wa.x, wa.y, wa.width, wa.height
@@ -62,26 +74,28 @@ def get_workarea():
 
 
 def place(title, x, y, w, h):
-    """Move/resize the window with wmctrl (X11 only). Coordinates are logical;
-    they are multiplied by the monitor scale factor for HiDPI screens."""
+    """Move/resize the window with wmctrl (X11 only), scaled for HiDPI."""
     try:
         sf = get_monitor().get_scale_factor()
     except Exception:
         sf = 1
     geom = "0,%d,%d,%d,%d" % (x * sf, y * sf, w * sf, h * sf)
     try:
-        subprocess.run(["wmctrl", "-r", title, "-e", geom],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(
+            ["wmctrl", "-r", title, "-e", geom],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
     except FileNotFoundError:
         pass
 
 
-def draw_side_box(cr, w, h, radius, side):
+def draw_side_box(cr, w, h, radius, side, opacity=None):
     """Box-type glass panel stuck to a screen edge ('left' or 'right') with
     curved inner corners and pure #000 translucent background."""
+    alpha = get_opacity() if opacity is None else opacity
 
     def outline():
-        # drawn for the left side; the right side is its mirror image
         cr.new_path()
         cr.move_to(0, 0.5)
         cr.line_to(w - radius, 0.5)
@@ -96,17 +110,18 @@ def draw_side_box(cr, w, h, radius, side):
         cr.scale(-1, 1)
     outline()
     cr.close_path()
-    cr.set_source_rgba(0, 0, 0, TAB_OPACITY)
+    cr.set_source_rgba(0, 0, 0, alpha)
     cr.fill()
-    outline()          # left open on the screen edge
-    cr.set_source_rgba(1, 1, 1, 0.12)
+    outline()
+    cr.set_source_rgba(1, 1, 1, 0.11)
     cr.set_line_width(1)
     cr.stroke()
     cr.restore()
 
 
-def draw_rounded_box(cr, w, h, radius):
+def draw_rounded_box(cr, w, h, radius, opacity=None):
     """Floating box-type glass panel with curved corners and pure #000 translucent background."""
+    alpha = get_opacity() if opacity is None else opacity
     r = max(2, min(radius, min(w, h) / 2))
     cr.save()
     cr.new_sub_path()
@@ -115,9 +130,9 @@ def draw_rounded_box(cr, w, h, radius):
     cr.arc(r + 0.5, h - r - 0.5, r, math.pi / 2, math.pi)
     cr.arc(r + 0.5, r + 0.5, r, math.pi, 3 * math.pi / 2)
     cr.close_path()
-    cr.set_source_rgba(0, 0, 0, TAB_OPACITY)
+    cr.set_source_rgba(0, 0, 0, alpha)
     cr.fill_preserve()
-    cr.set_source_rgba(1, 1, 1, 0.12)
+    cr.set_source_rgba(1, 1, 1, 0.11)
     cr.set_line_width(1)
     cr.stroke()
     cr.restore()

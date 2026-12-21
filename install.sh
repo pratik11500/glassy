@@ -60,37 +60,36 @@ fi
 deps_ok() {
   command -v python3 >/dev/null 2>&1 || return 1
   command -v wmctrl  >/dev/null 2>&1 || return 1
-  command -v conky   >/dev/null 2>&1 || return 1
+  command -v xprop   >/dev/null 2>&1 || return 1
   python3 - >/dev/null 2>&1 <<'PY'
 import gi, psutil, cairo
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-gi.require_version("Rsvg", "2.0")
-from gi.repository import Gtk, Gdk, Rsvg
+from gi.repository import Gtk, Gdk
 PY
 }
 
 install_deps() {
   if command -v apt-get >/dev/null 2>&1; then
-    say "Detected apt (Debian / Ubuntu / Mint family)"
+    say "Detected apt (Linux Mint / Ubuntu / Debian family)"
     sudo apt-get update
     sudo apt-get install -y python3 python3-gi python3-gi-cairo python3-psutil \
-      gir1.2-gtk-3.0 wmctrl conky-all playerctl curl
+      gir1.2-gtk-3.0 wmctrl x11-utils playerctl curl
   elif command -v dnf >/dev/null 2>&1; then
     say "Detected dnf (Fedora family)"
     sudo dnf install -y python3 python3-gobject python3-cairo python3-psutil \
-      gtk3 wmctrl conky playerctl curl
+      gtk3 wmctrl xprop playerctl curl
   elif command -v pacman >/dev/null 2>&1; then
     say "Detected pacman (Arch family)"
     sudo pacman -S --needed --noconfirm python python-gobject python-cairo python-psutil \
-      gtk3 wmctrl conky playerctl curl
+      gtk3 wmctrl xorg-xprop playerctl curl
   elif command -v zypper >/dev/null 2>&1; then
     say "Detected zypper (openSUSE family)"
     sudo zypper install -y python3 python3-gobject python3-gobject-cairo python3-cairo python3-psutil \
-      typelib-1_0-Gtk-3_0 wmctrl conky playerctl curl
+      typelib-1_0-Gtk-3_0 wmctrl xprop playerctl curl
   else
     die "Could not find apt, dnf, pacman or zypper. Install these yourself, then run this script again:
-     python3, PyGObject (gi), pycairo, psutil, GTK 3, wmctrl, conky, playerctl, curl"
+     python3, PyGObject (gi), pycairo, psutil, GTK 3, wmctrl, xprop, playerctl, curl"
   fi
 }
 
@@ -108,7 +107,7 @@ say "Installing files to $APP"
 mkdir -p "$APP" "$BIN" "$FONTS" "$CONFIG_DIR" "$AUTOSTART"
 rm -rf "$APP/catsprites"
 cp -r "$SRC/widgets/." "$APP/"
-chmod +x "$APP/start_clock.py"
+chmod +x "$APP/glassy_shell.py"
 install -m 755 "$SRC/bin/glassy" "$BIN/glassy"
 
 say "Installing fonts (Anurati, Ubuntu Sans)"
@@ -118,12 +117,12 @@ command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$HOME/.local/share/fonts" >/
 if [ ! -f "$CONFIG_DIR/config.ini" ]; then
   cat > "$CONFIG_DIR/config.ini" <<'CFG'
 [glassy]
-# City used for the weather (any city name wttr.in understands)
-city = Delhi
-# Text shown under the temperature
-label = Delhi, IN
 # "auto" fits your screen. Or use a number like 1.0, 1.25, 1.5
 scale = auto
+# Pure black (#000) glass opacity (0.30 - 0.98)
+opacity = 0.86
+# Workspace count in the top bar
+workspaces = 5
 CFG
   say "Created config: $CONFIG_DIR/config.ini"
 else
